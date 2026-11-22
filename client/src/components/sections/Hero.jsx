@@ -13,7 +13,7 @@ import HeroVisual from "../chibi/HeroVisual";
 import Container from "../common/Container";
 
 // Roles the heading types out, one after another.
-const ROLES = ["Data Analyst", "Data Scientist", "AI Engineer", "ML Engineer"];
+const ROLES = ["Data Scientist"];
 
 export default function Hero() {
   const typed = useTypewriter(ROLES);
