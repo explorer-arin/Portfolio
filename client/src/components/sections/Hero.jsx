@@ -12,7 +12,6 @@ import { apiUrl } from "../../api/client";
 import HeroVisual from "../chibi/HeroVisual";
 import Container from "../common/Container";
 
-// Roles the heading types out, one after another.
 const ROLES = ["Aspiring Data Scientist", "A Curious Problem Solver", "Focused on Real-World AI Projects"];
 
 export default function Hero() {
