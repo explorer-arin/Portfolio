@@ -13,7 +13,7 @@ import HeroVisual from "../chibi/HeroVisual";
 import Container from "../common/Container";
 
 // Roles the heading types out, one after another.
-const ROLES = ["Data Scientist"];
+const ROLES = ["Aspiring Data Scientist", "A Curious Problem Solver", "Focused on Real-World AI Projects"];
 
 export default function Hero() {
   const typed = useTypewriter(ROLES);
@@ -56,7 +56,6 @@ export default function Hero() {
           >
             <span className="sr-only">Aspiring {ROLES.join(", ")}.</span>
             <span aria-hidden="true">
-              <span>Aspiring </span>
               <span className="text-lav">
                 {typed === null ? ROLES.join(" · ") : typed}
               </span>
