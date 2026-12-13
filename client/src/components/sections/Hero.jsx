@@ -12,7 +12,7 @@ import { apiUrl } from "../../api/client";
 import HeroVisual from "../chibi/HeroVisual";
 import Container from "../common/Container";
 
-const ROLES = ["Aspiring Data Scientist", "A Curious Problem Solver", "Focused on Real-World AI Projects"];
+const ROLES = ["Curious About Technology", "Turning Data Into Insights", "Exploring Intelligent AI Systems"];
 
 export default function Hero() {
   const typed = useTypewriter(ROLES);
