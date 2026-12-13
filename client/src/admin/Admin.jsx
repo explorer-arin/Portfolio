@@ -337,6 +337,78 @@ function ResumeTab({ adminKey, onAuthError }) {
   )
 }
 
+// ───────────── profile photo ─────────────
+function ProfileTab({ adminKey, onAuthError }) {
+  const [saved, setSaved] = useState(null) // photo currently live on the site
+  const [draft, setDraft] = useState('') // photo shown in the form
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState(null)
+  const uploads = useRef([]) // photos uploaded in this form, so unused ones can be deleted
+
+  const load = useCallback(async () => {
+    try {
+      const p = await apiGet('/api/profile')
+      setSaved(p.image_url || '')
+      setDraft(p.image_url || '')
+    } catch (e) {
+      setNotice({ type: 'err', text: e.message })
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+  useEffect(() => { load() }, [load])
+
+  // Deletes photos uploaded during this session that did not end up on the profile.
+  const cleanupUploads = async (keep) => {
+    const unused = uploads.current.filter((u) => u && u !== keep)
+    uploads.current = []
+    await Promise.allSettled(unused.map((url) => apiSend('DELETE', '/api/profile/image', { key: adminKey, body: { url } })))
+  }
+
+  const save = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setNotice(null)
+    try {
+      await apiSend('PUT', '/api/profile', { key: adminKey, body: { image_url: draft || null } })
+      await cleanupUploads(draft || null)
+      setNotice({ type: 'ok', text: 'Profile photo saved.' })
+      await load()
+    } catch (err) {
+      if (err.status === 401) return onAuthError()
+      setNotice({ type: 'err', text: err.message })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const reset = async () => {
+    await cleanupUploads(saved || null)
+    setDraft(saved || '')
+    setNotice(null)
+  }
+
+  const changed = draft !== (saved || '')
+
+  return (
+    <div className="space-y-4">
+      <Notice notice={notice} />
+      <form onSubmit={save} className={`${card} space-y-3`}>
+        <h3 className="font-display text-lg font-semibold text-ink">Profile photo</h3>
+        <p className="text-sm text-ink-soft">Shown in the About section. {loading ? 'Loading…' : !saved && 'No photo uploaded yet, so the site uses the default one.'}</p>
+        <Field label="Photo" hint="Uploaded to Cloudinary. A square image (about 400 × 400) with your face near the centre looks best. JPG, PNG, WebP or GIF, up to 5 MB.">
+          <ImageField value={draft} uploadPath="/api/profile/upload-image" onChange={setDraft} onUploaded={(url) => uploads.current.push(url)} adminKey={adminKey} onAuthError={onAuthError} onError={(text) => setNotice({ type: 'err', text })} />
+        </Field>
+        <div className="flex gap-2">
+          <button type="submit" disabled={busy || !changed} className="btn btn-primary !min-h-0 !px-5 !py-2 text-sm disabled:opacity-60">{busy ? 'Saving…' : 'Save'}</button>
+          {changed && <button type="button" className="btn btn-ghost !min-h-0 !px-5 !py-2 text-sm" onClick={reset}>Discard changes</button>}
+        </div>
+      </form>
+    </div>
+  )
+}
+
 // ───────────── login + shell ─────────────
 const KEY = 'portfolio_admin_key'
 const readKey = () => { try { return sessionStorage.getItem(KEY) || '' } catch { return '' } }
@@ -373,7 +445,7 @@ function Login({ onLogin }) {
   )
 }
 
-const TABS = ['Projects', 'Skills', 'Resume']
+const TABS = ['Projects', 'Skills', 'Resume', 'Profile']
 
 export default function Admin() {
   const [adminKey, setAdminKey] = useState(readKey)
@@ -422,6 +494,7 @@ export default function Admin() {
         />
       )}
       {tab === 'Resume' && <ResumeTab adminKey={adminKey} onAuthError={logout} />}
+      {tab === 'Profile' && <ProfileTab adminKey={adminKey} onAuthError={logout} />}
     </div>
   )
 }

@@ -72,3 +72,15 @@ class ResumeOut(BaseModel):
 class ResumeUpdate(BaseModel):
     label: Optional[str] = None
     external_url: Optional[str] = None
+
+
+# -------------------------------- Profile -----------------------------------------
+class ProfileOut(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    image_url: Optional[str] = Field(None, description="Profile photo (Cloudinary URL)")
+    updated_at: Optional[datetime] = None
+
+
+class ProfileUpdate(BaseModel):
+    image_url: Optional[str] = None

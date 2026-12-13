@@ -1,6 +1,9 @@
 import SectionHeading from "../common/SectionHeading";
 import Container from "../common/Container";
 import Reveal from "../common/Reveal";
+import { site } from "../../data/portfolioData";
+import useApi from "../../hooks/useApi";
+import { optimizeImage } from "../../api/client";
 
 const B = ({ children }) => (
   <b className="font-extrabold text-ink">{children}</b>
@@ -138,25 +141,25 @@ function CodeCard() {
 
       {/* Python code. The font size follows the card's own width (cqw), so every line fits at any screen size and the card never scrolls. */}
       <div className="[container-type:inline-size]">
-      <div
-        className="space-y-0.5 px-[1em] py-[1em] font-mono leading-[1.9] [font-size:clamp(9px,3.3cqw,14px)]"
-        role="img"
-        aria-label="Python profile describing Arin Sharma"
-      >
-        {codeLines.map(([level, line], i) => (
-          <p
-            key={i}
-            className="type-line whitespace-pre"
-            style={{ "--d": `${350 + i * 230}ms` }}
-          >
-            <span className="mr-[0.6em] inline-block w-[1.2em] text-right text-ink-mute">
-              {i + 1}
-            </span>
+        <div
+          className="space-y-0.5 px-[1em] py-[1em] font-mono leading-[1.9] [font-size:clamp(9px,3.3cqw,14px)]"
+          role="img"
+          aria-label="Python profile describing Arin Sharma"
+        >
+          {codeLines.map(([level, line], i) => (
+            <p
+              key={i}
+              className="type-line whitespace-pre"
+              style={{ "--d": `${350 + i * 230}ms` }}
+            >
+              <span className="mr-[0.6em] inline-block w-[1.2em] text-right text-ink-mute">
+                {i + 1}
+              </span>
 
-            <span className={`inline-block ${indent[level]}`}>{line}</span>
-          </p>
-        ))}
-      </div>
+              <span className={`inline-block ${indent[level]}`}>{line}</span>
+            </p>
+          ))}
+        </div>
       </div>
 
       {/* Bottom status */}
@@ -165,6 +168,46 @@ function CodeCard() {
           <span className="h-2 w-2 rounded-full bg-mint-500" />
           Always learning
         </span>
+      </div>
+    </div>
+  );
+}
+
+// The photo comes from the admin page (Profile tab). Until one is uploaded, or if the API
+// is unreachable, the bundled photo is used.
+const DEFAULT_PHOTO = "/assets/profile.png";
+
+function ProfileCard() {
+  const { data, loading } = useApi("/api/profile");
+  const photo = data?.image_url ? optimizeImage(data.image_url, 320) : DEFAULT_PHOTO;
+
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border-2 border-ink bg-paper p-3 shadow-pop sm:gap-5 sm:p-4">
+      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-ink bg-lav-200 sm:h-28 sm:w-28">
+        {!loading && (
+          <img
+            src={photo}
+            alt={`Portrait of ${site.name}`}
+            width="400"
+            height="400"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        )}
+      </div>
+
+      <div className="min-w-0">
+        <p className="font-display text-xl font-semibold leading-tight text-ink sm:text-2xl">
+          {site.name}
+        </p>
+        <p className="mt-1 text-sm font-semibold text-lav-600">
+          Data Science & AI
+        </p>
+        <p className="mt-2 inline-flex items-center gap-2 font-mono text-[11px] text-mint-700 sm:text-xs">
+          <span className="h-2 w-2 rounded-full bg-mint-500" aria-hidden="true" />
+          Open to opportunities
+        </p>
       </div>
     </div>
   );
@@ -189,6 +232,7 @@ export default function About() {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:gap-12">
           {/* Profile + code card */}
           <Reveal className="mx-auto w-full max-w-md space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1rem)] lg:mx-0 lg:max-w-none">
+            <ProfileCard />
             <CodeCard />
           </Reveal>
 

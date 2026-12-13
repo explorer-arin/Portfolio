@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import database
 from .config import get_settings
-from .routers import projects, resume, skills
+from .routers import projects, resume, skills, profile
 from .security import require_admin
 
 
@@ -26,6 +26,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(profile.router)
 app.include_router(projects.router)
 app.include_router(skills.router)
 app.include_router(resume.router)

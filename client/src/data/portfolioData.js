@@ -2,7 +2,7 @@
 // FastAPI + MongoDB backend (see /server), so they are no longer stored here.
 export const site = {
   name: "Arin Sharma",
-  email: "arinsharma.research@gmail.com",
-  github: "https://github.com/curious-arin",
-  linkedin: "https://www.linkedin.com/in/curious-arin/",
+  email: "arinsharma.explores@gmail.com",
+  github: "https://github.com/explorer-arin",
+  linkedin: "https://www.linkedin.com/in/explorer-arin/",
 };

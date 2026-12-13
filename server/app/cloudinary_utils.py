@@ -1,4 +1,4 @@
-"""Cloudinary helpers shared by the projects and skills routers."""
+"""Cloudinary helpers shared by the projects, skills and profile routers."""
 import logging
 import re
 from urllib.parse import unquote
@@ -15,6 +15,7 @@ log = logging.getLogger("portfolio.cloudinary")
 
 PROJECT_FOLDER = "portfolio/projects"
 SKILL_FOLDER = "portfolio/skills"
+PROFILE_FOLDER = "portfolio/profile"
 
 ALLOWED_IMAGES = {"image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
